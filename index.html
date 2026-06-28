@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>카테고리 Todo</title>
+  <style>
+    :root {
+      --bg: #f4f6f1;
+      --surface: #ffffff;
+      --surface-soft: #eef4ec;
+      --line: #dbe2d8;
+      --text: #20251f;
+      --muted: #6d756a;
+      --green: #2f7d57;
+      --green-dark: #246346;
+      --red: #c44f4f;
+      --blue: #2d6fcc;
+      --amber: #b5792f;
+      --shadow: 0 18px 50px rgba(32, 37, 31, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: linear-gradient(180deg, #f7f8f3 0%, var(--bg) 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(47, 125, 87, 0.14);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 280px;
+      gap: 18px;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .sidebar,
+    .main,
+    .stats {
+      min-width: 0;
+    }
+
+    .brand {
+      margin-bottom: 16px;
+      padding: 4px 2px;
+    }
+
+    .brand h1 {
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .panel + .panel {
+      margin-top: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 16px 0;
+    }
+
+    .panel-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .panel-header span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .todo-form {
+      grid-template-columns: minmax(220px, 1.5fr) minmax(160px, 0.8fr) minmax(150px, 0.7fr) auto;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 43px;
+      border-radius: 8px;
+      padding: 0 14px;
+      color: #fff;
+      background: var(--green);
+      font-weight: 800;
+    }
+
+    .primary-button:hover {
+      background: var(--green-dark);
+    }
+
+    .primary-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .ghost-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .ghost-button:hover {
+      color: var(--red);
+      border-color: rgba(196, 79, 79, 0.35);
+    }
+
+    .category-list,
+    .todo-list,
+    .stat-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .category-item,
+    .todo-item,
+    .stat-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .category-item,
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .category-item strong,
+    .stat-item strong {
+      font-size: 15px;
+    }
+
+    .category-item p,
+    .stat-item p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      border-radius: 999px;
+      padding: 0 10px;
+      color: var(--green);
+      background: var(--surface-soft);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .main {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 2px;
+    }
+
+    .topbar h2 {
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    .topbar p {
+      margin-top: 7px;
+      color: var(--muted);
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot.ready {
+      background: var(--green);
+    }
+
+    .dot.error {
+      background: var(--red);
+    }
+
+    .date-nav {
+      display: grid;
+      grid-template-columns: auto auto auto minmax(180px, 220px);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      color: var(--text);
+      background: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-button:hover {
+      border-color: rgba(47, 125, 87, 0.35);
+      color: var(--green);
+    }
+
+    .nav-button.active {
+      color: #fff;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .date-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .todo-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .todo-item.completed {
+      opacity: 0.72;
+    }
+
+    .todo-check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green);
+    }
+
+    .todo-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .todo-title strong {
+      overflow-wrap: anywhere;
+    }
+
+    .todo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status.today {
+      color: var(--blue);
+      background: rgba(45, 111, 204, 0.1);
+    }
+
+    .status.overdue {
+      color: var(--red);
+      background: rgba(196, 79, 79, 0.1);
+    }
+
+    .status.done {
+      color: var(--green);
+      background: var(--surface-soft);
+    }
+
+    .lateness {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .notice {
+      border: 1px solid rgba(181, 121, 47, 0.35);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #7a531f;
+      background: rgba(181, 121, 47, 0.1);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 10;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 32px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .toast.error {
+      border-color: rgba(196, 79, 79, 0.35);
+      color: var(--red);
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+
+      .stats {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .stats .panel + .panel {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app,
+      .section-grid,
+      .date-nav,
+      .todo-form,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 12px;
+      }
+
+      .todo-item {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .todo-item .ghost-button {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>카테고리 Todo</h1>
+        <p>categories, todos 테이블 사용</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>카테고리 추가</h2>
+        </div>
+        <div class="panel-body">
+          <form id="category-form" class="form-grid">
+            <label>
+              카테고리 이름
+              <input id="category-name" type="text" placeholder="예: 개인" required>
+            </label>
+            <button class="primary-button" type="submit">＋ 추가</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>카테고리</h2>
+          <span id="category-count">0개</span>
+        </div>
+        <div class="panel-body">
+          <div id="category-list" class="category-list"></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2>할 일 관리</h2>
+          <p>오늘 할 일과 밀린 할 일을 카테고리별로 관리합니다.</p>
+        </div>
+        <div class="connection">
+          <span id="connection-dot" class="dot"></span>
+          <span id="connection-text">Supabase 설정 확인 중</span>
+          <button id="reload-button" class="ghost-button" type="button" title="새로 불러오기">↻</button>
+        </div>
+      </header>
+
+      <div id="setup-notice" class="notice" hidden>
+        index.html 상단의 SUPABASE_URL과 SUPABASE_ANON_KEY에 실제 Project URL과 anon public key를 넣어야 저장과 조회가 동작합니다.
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>날짜 이동</h2>
+          <span id="selected-date-label">기준 날짜</span>
+        </div>
+        <div class="panel-body">
+          <div class="date-nav">
+            <button id="prev-date-button" class="nav-button" type="button">이전</button>
+            <button id="today-button" class="nav-button" type="button">오늘</button>
+            <button id="next-date-button" class="nav-button" type="button">다음</button>
+            <label>
+              직접 선택
+              <input id="selected-date-input" type="date">
+            </label>
+          </div>
+          <p class="date-note" id="selected-date-note">
+            선택한 날짜를 기준으로 밀린 할 일과 오늘 할 일을 나눕니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>할 일 추가</h2>
+          <span>제목 · 카테고리 · 해야 하는 날짜</span>
+        </div>
+        <div class="panel-body">
+          <form id="todo-form" class="form-grid todo-form">
+            <label>
+              할 일 제목
+              <input id="todo-title" type="text" placeholder="예: 운동하기" required>
+            </label>
+            <label>
+              카테고리
+              <select id="todo-category" required></select>
+            </label>
+            <label>
+              해야 하는 날짜
+              <input id="todo-target-date" type="date" required>
+            </label>
+            <button class="primary-button" type="submit">＋ 할 일 추가</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="section-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>오늘 할 일</h2>
+            <span id="today-count">0개</span>
+          </div>
+          <div class="panel-body">
+            <div id="today-list" class="todo-list"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>밀린 할 일</h2>
+            <span id="overdue-count">0개</span>
+          </div>
+          <div class="panel-body">
+            <div id="overdue-list" class="todo-list"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>완료한 할 일</h2>
+          <span id="completed-count">0개</span>
+        </div>
+        <div class="panel-body">
+          <div id="completed-list" class="todo-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="stats">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>남은 할 일</h2>
+          <span id="remaining-total">0개</span>
+        </div>
+        <div class="panel-body">
+          <div id="remaining-list" class="stat-list"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>평균 달성속도</h2>
+          <span>완료일 - 해야 한 날짜</span>
+        </div>
+        <div class="panel-body">
+          <div id="speed-list" class="stat-list"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://ctjnpehsiawfrnnqahbq.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0am5wZWhzaWF3ZnJubnFhaGJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1OTMzODksImV4cCI6MjA5ODE2OTM4OX0.6LaMW9nHhLMKSzdpVPgPBOi9nhWaqZOUuoqfjIqoOfg';
+
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith('https://') &&
+      SUPABASE_ANON_KEY.length > 40 &&
+      !SUPABASE_URL.includes('여기에') &&
+      !SUPABASE_ANON_KEY.includes('여기에');
+
+    const db = hasSupabaseConfig
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let categories = [];
+    let todos = [];
+    let categoryStatsRows = [];
+    let selectedDate = toDateInputValue(new Date());
+
+    const $ = (selector) => document.querySelector(selector);
+
+    const elements = {
+      categoryForm: $('#category-form'),
+      categoryName: $('#category-name'),
+      categoryList: $('#category-list'),
+      categoryCount: $('#category-count'),
+      todoForm: $('#todo-form'),
+      todoTitle: $('#todo-title'),
+      todoCategory: $('#todo-category'),
+      todoTargetDate: $('#todo-target-date'),
+      selectedDateInput: $('#selected-date-input'),
+      selectedDateLabel: $('#selected-date-label'),
+      selectedDateNote: $('#selected-date-note'),
+      prevDateButton: $('#prev-date-button'),
+      todayButton: $('#today-button'),
+      nextDateButton: $('#next-date-button'),
+      todayList: $('#today-list'),
+      overdueList: $('#overdue-list'),
+      completedList: $('#completed-list'),
+      todayCount: $('#today-count'),
+      overdueCount: $('#overdue-count'),
+      completedCount: $('#completed-count'),
+      remainingTotal: $('#remaining-total'),
+      remainingList: $('#remaining-list'),
+      speedList: $('#speed-list'),
+      reloadButton: $('#reload-button'),
+      connectionDot: $('#connection-dot'),
+      connectionText: $('#connection-text'),
+      setupNotice: $('#setup-notice'),
+      toast: $('#toast')
+    };
+
+    elements.todoTargetDate.value = toDateInputValue(new Date());
+    elements.selectedDateInput.value = selectedDate;
+
+    function toDateInputValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      return new Intl.DateTimeFormat('ko-KR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date(`${value}T00:00:00`));
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '미완료';
+      return new Intl.DateTimeFormat('ko-KR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date(value));
+    }
+
+    function formatDateLabel(value) {
+      return new Intl.DateTimeFormat('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'short'
+      }).format(new Date(`${value}T00:00:00`));
+    }
+
+    function diffDays(targetDate, completedAt) {
+      const target = new Date(`${targetDate}T00:00:00Z`);
+      const completed = new Date(`${completedAt.slice(0, 10)}T00:00:00Z`);
+      return Math.round((completed.getTime() - target.getTime()) / 86400000);
+    }
+
+    function diffDateOnly(fromDate, toDate) {
+      const from = new Date(`${fromDate}T00:00:00Z`);
+      const to = new Date(`${toDate}T00:00:00Z`);
+      return Math.round((to.getTime() - from.getTime()) / 86400000);
+    }
+
+    function average(values) {
+      if (values.length === 0) return null;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+
+    function formatSpeed(value) {
+      if (value === null) return '완료 데이터 없음';
+      const rounded = Math.round(value * 10) / 10;
+      if (rounded > 0) return `+${rounded.toFixed(1)}일`;
+      if (rounded < 0) return `${rounded.toFixed(1)}일`;
+      return '0일';
+    }
+
+    function setConnection(state, text) {
+      elements.connectionDot.className = `dot ${state}`;
+      elements.connectionText.textContent = text;
+    }
+
+    function showToast(message, isError = false) {
+      elements.toast.textContent = message;
+      elements.toast.className = isError ? 'toast error' : 'toast';
+      elements.toast.hidden = false;
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => {
+        elements.toast.hidden = true;
+      }, 2600);
+    }
+
+    function normalizeTodo(todo) {
+      const category = Array.isArray(todo.category)
+        ? todo.category[0] || null
+        : todo.category || null;
+
+      return {
+        ...todo,
+        category
+      };
+    }
+
+    async function loadData() {
+      if (!db) {
+        elements.setupNotice.hidden = false;
+        setConnection('', 'Supabase 정보 필요');
+        render();
+        return;
+      }
+
+      setConnection('', '데이터 불러오는 중');
+
+      const [categoryResult, todoResult, categoryStatsResult] = await Promise.all([
+        db.from('categories').select('*').order('created_at', { ascending: true }),
+        db.from('todos').select('*').order('target_date', { ascending: true }).order('created_at', { ascending: true }),
+        db.from('category_stats').select('*').order('category_name', { ascending: true })
+      ]);
+
+      if (categoryResult.error) throw categoryResult.error;
+      if (todoResult.error) throw todoResult.error;
+
+      categories = categoryResult.data || [];
+      todos = (todoResult.data || []).map(normalizeTodo);
+      categoryStatsRows = categoryStatsResult.error ? [] : (categoryStatsResult.data || []);
+      elements.setupNotice.hidden = true;
+      setConnection(categoryStatsResult.error ? 'ready' : 'ready', categoryStatsResult.error ? 'Supabase 연결됨 · View 미적용' : 'Supabase 연결됨');
+      render();
+    }
+
+    async function addCategory(name) {
+      const { error } = await db.from('categories').insert({ name });
+      if (error) throw error;
+      await loadData();
+    }
+
+    async function addTodo(payload) {
+      const { error } = await db.from('todos').insert(payload);
+      if (error) throw error;
+      await loadData();
+    }
+
+    async function toggleTodo(todo, checked) {
+      const { error } = await db
+        .from('todos')
+        .update({
+          checked,
+          completed_at: checked ? new Date().toISOString() : null
+        })
+        .eq('id', todo.id);
+
+      if (error) throw error;
+      await loadData();
+    }
+
+    async function deleteTodo(id) {
+      const { error } = await db.from('todos').delete().eq('id', id);
+      if (error) throw error;
+      await loadData();
+    }
+
+    function shiftSelectedDate(days) {
+      const next = new Date(`${selectedDate}T00:00:00`);
+      next.setDate(next.getDate() + days);
+      selectedDate = toDateInputValue(next);
+      elements.selectedDateInput.value = selectedDate;
+      render();
+    }
+
+    function getFrontendStats() {
+      return categories.map((category) => {
+        const categoryTodos = todos.filter((todo) => todo.category_id === category.id);
+        const completedTodos = categoryTodos.filter((todo) => todo.checked);
+        const remainingCount = categoryTodos.reduce((count, todo) => count + (todo.checked ? 0 : 1), 0);
+        const speedValues = completedTodos
+          .filter((todo) => todo.completed_at)
+          .map((todo) => diffDays(todo.target_date, todo.completed_at));
+
+        return {
+          category_id: category.id,
+          category_name: category.name,
+          total_count: categoryTodos.length,
+          completed_count: completedTodos.length,
+          remaining_count: remainingCount,
+          average_completion_speed_days: average(speedValues)
+        };
+      });
+    }
+
+    function getStats() {
+      const frontendStats = getFrontendStats();
+      const viewMap = new Map(categoryStatsRows.map((row) => [row.category_id, row]));
+
+      return frontendStats.map((stat) => {
+        const fromView = viewMap.get(stat.category_id);
+        return {
+          category_id: stat.category_id,
+          category_name: stat.category_name,
+          total_count: fromView ? Number(fromView.total_count) : stat.total_count,
+          completed_count: fromView ? Number(fromView.completed_count) : stat.completed_count,
+          remaining_count: fromView ? Number(fromView.remaining_count) : stat.remaining_count,
+          average_completion_speed_days: fromView && fromView.average_completion_speed_days !== null
+            ? Number(fromView.average_completion_speed_days)
+            : stat.average_completion_speed_days
+        };
+      });
+    }
+
+    function getCategoryName(categoryId) {
+      const category = categories.find((item) => item.id === categoryId);
+      return category ? category.name : '없음';
+    }
+
+    function render() {
+      const realToday = toDateInputValue(new Date());
+      const dueTodayTodos = todos.filter((todo) => !todo.checked && todo.target_date === selectedDate);
+      const overdueTodos = todos.filter((todo) => !todo.checked && todo.target_date < selectedDate);
+      const completedTodos = todos.filter((todo) => todo.checked);
+      const stats = getStats();
+
+      elements.selectedDateLabel.textContent = formatDateLabel(selectedDate);
+      elements.selectedDateNote.textContent = selectedDate === realToday
+        ? '오늘 기준으로 밀린 할 일과 오늘 할 일을 나눕니다.'
+        : `${formatDateLabel(selectedDate)} 기준으로 밀린 할 일과 선택한 날짜 할 일을 나눕니다.`;
+      elements.todayButton.classList.toggle('active', selectedDate === realToday);
+
+      elements.categoryCount.textContent = `${categories.length}개`;
+      elements.todayCount.textContent = `${dueTodayTodos.length}개`;
+      elements.overdueCount.textContent = `${overdueTodos.length}개`;
+      elements.completedCount.textContent = `${completedTodos.length}개`;
+      elements.remainingTotal.textContent = `${todos.filter((todo) => !todo.checked).length}개`;
+
+      elements.todoCategory.innerHTML = categories.length
+        ? categories.map((category) => `<option value="${category.id}">${escapeHtml(category.name)}</option>`).join('')
+        : '<option value="">카테고리를 먼저 추가하세요</option>';
+
+      elements.categoryList.innerHTML = categories.length
+        ? categories.map((category) => {
+            const stat = stats.find((item) => item.category_id === category.id);
+            return `
+              <article class="category-item">
+                <div>
+                  <strong>${escapeHtml(category.name)}</strong>
+                  <p>남은 할 일 ${stat ? stat.remaining_count : 0}개</p>
+                </div>
+                <span class="badge">${formatSpeed(stat ? stat.average_completion_speed_days : null)}</span>
+              </article>
+            `;
+          }).join('')
+        : '<p class="empty">카테고리가 없습니다.</p>';
+
+      renderTodoList(elements.todayList, dueTodayTodos, '선택한 날짜의 할 일이 없습니다.', 'today');
+      renderTodoList(elements.overdueList, overdueTodos, '밀린 할 일이 없습니다.', 'overdue');
+      renderTodoList(elements.completedList, completedTodos, '완료한 할 일이 없습니다.', 'done');
+
+      elements.remainingList.innerHTML = stats.length
+        ? stats.map((stat) => `
+            <article class="stat-item">
+              <div>
+                <strong>${escapeHtml(stat.category_name)}</strong>
+                <p>미완료 항목</p>
+              </div>
+              <span class="badge">${stat.remaining_count}개</span>
+            </article>
+          `).join('')
+        : '<p class="empty">카테고리가 없습니다.</p>';
+
+      elements.speedList.innerHTML = stats.length
+        ? stats.map((stat) => `
+            <article class="stat-item">
+              <div>
+                <strong>${escapeHtml(stat.category_name)}</strong>
+                <p>완료한 날짜 - 해야 하는 날짜</p>
+              </div>
+              <span class="badge">${formatSpeed(stat.average_completion_speed_days)}</span>
+            </article>
+          `).join('')
+        : '<p class="empty">완료 데이터가 없습니다.</p>';
+    }
+
+    function renderTodoList(target, list, emptyText, mode) {
+      if (!list.length) {
+        target.innerHTML = `<p class="empty">${emptyText}</p>`;
+        return;
+      }
+
+      target.innerHTML = list.map((todo) => {
+        const statusClass = todo.checked ? 'done' : mode;
+        const statusText = todo.checked ? '완료' : mode === 'overdue' ? '밀림' : '오늘';
+        const lateDays = mode === 'overdue' ? diffDateOnly(todo.target_date, selectedDate) : 0;
+
+        return `
+          <article class="todo-item ${todo.checked ? 'completed' : ''}">
+            <input class="todo-check" type="checkbox" ${todo.checked ? 'checked' : ''} data-action="toggle" data-id="${todo.id}">
+            <div>
+              <div class="todo-title">
+                <strong>${escapeHtml(todo.title)}</strong>
+                <span class="status ${statusClass}">${statusText}</span>
+              </div>
+              <div class="todo-meta">
+                <span>카테고리 ${escapeHtml(getCategoryName(todo.category_id))}</span>
+                <span>해야 하는 날짜 ${formatDate(todo.target_date)}</span>
+                ${mode === 'overdue' ? `<span class="lateness">${lateDays}일 밀림</span>` : ''}
+                <span>완료한 날짜 ${formatDateTime(todo.completed_at)}</span>
+              </div>
+            </div>
+            <button class="ghost-button" type="button" title="삭제" data-action="delete" data-id="${todo.id}">⌫</button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    elements.categoryForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!db) return showToast('Supabase URL과 anon key를 먼저 입력하세요.', true);
+
+      const name = elements.categoryName.value.trim();
+      if (!name) return;
+
+      try {
+        await addCategory(name);
+        elements.categoryName.value = '';
+        showToast('카테고리를 저장했습니다.');
+      } catch (error) {
+        setConnection('error', '저장 오류');
+        showToast(error.message, true);
+      }
+    });
+
+    elements.todoForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!db) return showToast('Supabase URL과 anon key를 먼저 입력하세요.', true);
+      if (!elements.todoCategory.value) return showToast('카테고리를 먼저 추가하세요.', true);
+
+      const title = elements.todoTitle.value.trim();
+      if (!title) return;
+
+      try {
+        await addTodo({
+          title,
+          checked: false,
+          category_id: Number(elements.todoCategory.value),
+          target_date: elements.todoTargetDate.value,
+          completed_at: null
+        });
+        elements.todoTitle.value = '';
+        elements.todoTargetDate.value = toDateInputValue(new Date());
+        showToast('할 일을 저장했습니다.');
+      } catch (error) {
+        setConnection('error', '저장 오류');
+        showToast(error.message, true);
+      }
+    });
+
+    document.addEventListener('change', async (event) => {
+      const target = event.target;
+      if (!target.matches('[data-action="toggle"]')) return;
+
+      const todo = todos.find((item) => String(item.id) === target.dataset.id);
+      if (!todo) return;
+
+      try {
+        await toggleTodo(todo, target.checked);
+        showToast(target.checked ? '완료 처리했습니다.' : '미완료로 되돌렸습니다.');
+      } catch (error) {
+        setConnection('error', '수정 오류');
+        showToast(error.message, true);
+      }
+    });
+
+    document.addEventListener('click', async (event) => {
+      const target = event.target.closest('[data-action="delete"]');
+      if (!target) return;
+
+      try {
+        await deleteTodo(Number(target.dataset.id));
+        showToast('할 일을 삭제했습니다.');
+      } catch (error) {
+        setConnection('error', '삭제 오류');
+        showToast(error.message, true);
+      }
+    });
+
+    elements.reloadButton.addEventListener('click', async () => {
+      try {
+        await loadData();
+        showToast('Supabase에서 다시 불러왔습니다.');
+      } catch (error) {
+        setConnection('error', '조회 오류');
+        showToast(error.message, true);
+      }
+    });
+
+    elements.prevDateButton.addEventListener('click', () => {
+      shiftSelectedDate(-1);
+    });
+
+    elements.todayButton.addEventListener('click', () => {
+      selectedDate = toDateInputValue(new Date());
+      elements.selectedDateInput.value = selectedDate;
+      render();
+    });
+
+    elements.nextDateButton.addEventListener('click', () => {
+      shiftSelectedDate(1);
+    });
+
+    elements.selectedDateInput.addEventListener('change', (event) => {
+      selectedDate = event.target.value;
+      render();
+    });
+
+    loadData().catch((error) => {
+      setConnection('error', '연결 오류');
+      showToast(error.message, true);
+      render();
+    });
+  </script>
+</body>
+</html>
